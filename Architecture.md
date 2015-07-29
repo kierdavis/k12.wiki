@@ -37,24 +37,24 @@ Fields `o` and `m` determine the instruction that will be executed, `i` is an im
 
 If field `m` has the value `1`, the instruction is a `MOV` (data move) instruction. If it has the value `0` however, the instruction is one of 16 as selected by the `o` field according to the following table:
 
-Value of `o` (binary)  Instruction  Description
----------------------  -----------  --------------------------------------------
-`0000`                 `CDINC`      Increment CD
-`0001`                 `RDIO`       Read IO port
-`0010`                 `LDCD`       Load from data memory (addressed by CD)
-`0011`                 `LDI`        Load from data memory (immediate address)
-`0100`                 `CDDEC`      Decrement CD
-`0101`                 `WRIO`       Write IO port
-`0110`                 `STCD`       Store to data memory (addressed by CD)
-`0111`                 `STI`        Store to data memory (immediate address)
-`1000`                 `SKBF`       Compute A - B and skip if flag true
-`1001`                 `SKIF`       Compute A - i and skip if flag true
-`1010`                 `SKBNF`      Compute A - B and skip if flag false
-`1011`                 `SKINF`      Compute A - i and skip if flag false
-`1100`                 `RJMP`       Jump relative
-`1101`                 `RCALL`      Save PC and jump relative
-`1110`                 `LJMP`       Jump to CD
-`1111`                 `HALT`       Halt processor
+Value of `o` (binary) | Instruction | Description
+--------------------- | ----------- | ------------------------------------------
+`0000`                | `CDINC`     | Increment CD
+`0001`                | `RDIO`      | Read IO port
+`0010`                | `LDCD`      | Load from data memory (addressed by CD)
+`0011`                | `LDI`       | Load from data memory (immediate address)
+`0100`                | `CDDEC`     | Decrement CD
+`0101`                | `WRIO`      | Write IO port
+`0110`                | `STCD`      | Store to data memory (addressed by CD)
+`0111`                | `STI`       | Store to data memory (immediate address)
+`1000`                | `SKBF`      | Compute A - B and skip if flag true
+`1001`                | `SKIF`      | Compute A - i and skip if flag true
+`1010`                | `SKBNF`     | Compute A - B and skip if flag false
+`1011`                | `SKINF`     | Compute A - i and skip if flag false
+`1100`                | `RJMP`      | Jump relative
+`1101`                | `RCALL`     | Save PC and jump relative
+`1110`                | `LJMP`      | Jump to CD
+`1111`                | `HALT`      | Halt processor
 
 ### `MOV`
 
@@ -62,59 +62,59 @@ The `MOV` instruction copies an 8-bit data word from a source to a destination.
 
 The `o` field is divided into two parts: the upper two bits (referred to as `d`) denote the destination as follows:
 
-Value of `d` (binary)  Data destination
----------------------  ---------------------------------------------------------
-`00`                   Register A
-`01`                   Register B
-`10`                   Register C
-`11`                   Register D
+Value of `d` (binary) | Data destination
+--------------------- | --------------------------------------------------------
+`00`                  | Register A
+`01`                  | Register B
+`10`                  | Register C
+`11`                  | Register D
 
 Likewise, the lower two bits (referred to as `s`) determine the source, according to the following table:
 
-Value of `s` (binary)  Data source
----------------------  ---------------------------------------------------------
-`00`                   ALU (using register A and register B as operands)
-`01`                   ALU (using register A and the `i` field as operands)
-`10`                   Register C
-`11`                   Register D
+Value of `s` (binary) | Data source
+--------------------- | --------------------------------------------------------
+`00`                  | ALU (using register A and register B as operands)
+`01`                  | ALU (using register A and the `i` field as operands)
+`10`                  | Register C
+`11`                  | Register D
 
 When the data source is the ALU (`s` is `00` or `01`), the ALU function is determined by the `f` field. The ALU takes two 8-bit values as operands; operand X is always the contents of register A, while operand Y is either the contents of register B or the 8-bit `i` instruction field. The meaning of the `f` field in this circumstance is as follows:
 
-Value of `f` (binary)  ALU function
----------------------  ---------------------------------------------------------
-`000`                  `X`
-`001`                  `X & Y` (bitwise AND)
-`010`                  `X | Y` (bitwise OR)
-`011`                  `X ^ Y` (bitwise XOR)
-`100`                  `X + Y`
-`101`                  `X - Y`
-`110`                  `X >> 1` (arithmetic right shift)
-`111`                  `Y`
+Value of `f` (binary) | ALU function
+--------------------- | --------------------------------------------------------
+`000`                 | `X`
+`001`                 | `X & Y` (bitwise AND)
+`010`                 | `X | Y` (bitwise OR)
+`011`                 | `X ^ Y` (bitwise XOR)
+`100`                 | `X + Y`
+`101`                 | `X - Y`
+`110`                 | `X >> 1` (arithmetic right shift)
+`111`                 | `Y`
 
 As mentioned earlier, the K12 has no flag registers, so there is no need to compute any zero/negative/carry/overflow information from ALU operations within `MOV` instructions.
 
 #### Pseudocode
 
-`s`   `f`    Operation
-----  -----  -------------------------------------------------------------------
-`00`  `000`  `(d) <- A`
-`00`  `001`  `(d) <- A & B`
-`00`  `010`  `(d) <- A | B`
-`00`  `011`  `(d) <- A ^ B`
-`00`  `100`  `(d) <- A + B`
-`00`  `101`  `(d) <- A - B`
-`00`  `110`  `(d) <- A >> 1`
-`00`  `111`  `(d) <- B`
-`01`  `000`  `(d) <- A`
-`01`  `001`  `(d) <- A & i`
-`01`  `010`  `(d) <- A | i`
-`01`  `011`  `(d) <- A ^ i`
-`01`  `100`  `(d) <- A + i`
-`01`  `101`  `(d) <- A - i`
-`01`  `110`  `(d) <- A >> 1`
-`01`  `111`  `(d) <- i`
-`10`  -      `(d) <- C`
-`11`  -      `(d) <- D`
+`s`  | `f`   | Operation
+---- | ----- | -----------------------------------------------------------------
+`00` | `000` | `(d) <- A`
+`00` | `001` | `(d) <- A & B`
+`00` | `010` | `(d) <- A | B`
+`00` | `011` | `(d) <- A ^ B`
+`00` | `100` | `(d) <- A + B`
+`00` | `101` | `(d) <- A - B`
+`00` | `110` | `(d) <- A >> 1`
+`00` | `111` | `(d) <- B`
+`01` | `000` | `(d) <- A`
+`01` | `001` | `(d) <- A & i`
+`01` | `010` | `(d) <- A | i`
+`01` | `011` | `(d) <- A ^ i`
+`01` | `100` | `(d) <- A + i`
+`01` | `101` | `(d) <- A - i`
+`01` | `110` | `(d) <- A >> 1`
+`01` | `111` | `(d) <- i`
+`10` | -     | `(d) <- C`
+`11` | -     | `(d) <- D`
 
 where `(d)` represents `A`, `B`, `C` or `D` as selected by the `d` instruction field.
 
@@ -206,39 +206,39 @@ The `STI` instruction stores the contents of register A into data memory at the 
 
 These instructions (collectively known as "skip" instructions) compute the difference of two operands and cause the next instruction to be skipped depending on the value of a particular condition flag.
 
-Instruction  Value computed  Action taken
------------  --------------  ---------------------------------------------------
-`SKBF`       `A - B`         Skip if flag is true
-`SKIF`       `A - i`         Skip if flag is true
-`SKBNF`      `A - B`         Skip if flag is false
-`SKINF`      `A - i`         Skip if flag is false
+Instruction | Value computed | Action taken
+----------- | -------------- | -------------------------------------------------
+`SKBF`      | `A - B`        | Skip if flag is true
+`SKIF`      | `A - i`        | Skip if flag is true
+`SKBNF`     | `A - B`        | Skip if flag is false
+`SKINF`     | `A - i`        | Skip if flag is false
 
 where `A` and `B` represent the contents of the respective registers, and `i` is the `i` field of the instruction.
 
 The flag is selected by the `f` field of the instruction according to the following table:
 
-Value of `f` (binary)  Flag     Flag definition
----------------------  -------  ------------------------------------------------
-`000`                  `Z/EQ`   True if result is equal to zero (modulo 256). Equivalently, true if the two operands are equal.
-`001`                  `N`      True if bit 7 (the MSB) of the result is set. Equivalently, true if the result truncated to 8 bits is negative.
-`010`                  `B/ULT`  True if the subtraction operation resulted in a borrow. Equivalently, true if the first operand is less than the second operand, considering them as unsigned numbers.
-`011`                  `V`      True if the subtraction operation resulted in an overflow (i.e. the addition of two negative values produced a positive one, or vice versa).
-`100`                  `B/ULT`  Same as Above.
-`101`                  `ULE`    True if the first operand is less than or equal to the second operand, considering them as unsigned numbers.
-`110`                  `SLT`    True if the first operand is less than the second operand, considering them as signed numbers.
-`111`                  `SLE`    True if the first operand is less than or equal to the second operand, considering them as signed numbers.
+Value of `f` (binary) | Flag    | Flag definition
+--------------------- | ------- | ----------------------------------------------
+`000`                 | `Z/EQ`  | True if result is equal to zero (modulo 256). Equivalently, true if the two operands are equal.
+`001`                 | `N`     | True if bit 7 (the MSB) of the result is set. Equivalently, true if the result truncated to 8 bits is negative.
+`010`                 | `B/ULT` | True if the subtraction operation resulted in a borrow. Equivalently, true if the first operand is less than the second operand, considering them as unsigned numbers.
+`011`                 | `V`     | True if the subtraction operation resulted in an overflow (i.e. the addition of two negative values produced a positive one, or vice versa).
+`100`                 | `B/ULT` | Same as Above.
+`101`                 | `ULE`   | True if the first operand is less than or equal to the second operand, considering them as unsigned numbers.
+`110`                 | `SLT`   | True if the first operand is less than the second operand, considering them as signed numbers.
+`111`                 | `SLE`   | True if the first operand is less than or equal to the second operand, considering them as signed numbers.
 
 The logic for calculating these flags is depicted in [cond.sch][] (requires `gschem` to view). It is also summarised here, in the form of Boolean expressions:
 
-Flag     Expression
--------  -------------------------------------------------------------------------
-`Z/EQ`   `not (Q[7] or Q[6] or Q[5] or Q[4] or Q[3] or Q[2] or Q[1] or Q[0])`
-`N`      `Q[7]`
-`B/ULT`  `not CO`
-`V`      `(Q[7] xor X[7]) and (Q[7] xor Y[7])`
-`ULE`    `B/ULT or Z/EQ`
-`SLT`    `N xor V`
-`SLE`    `SLT or Z/EQ`
+Flag    | Expression
+------- | ----------------------------------------------------------------------
+`Z/EQ`  | `not (Q[7] or Q[6] or Q[5] or Q[4] or Q[3] or Q[2] or Q[1] or Q[0])`
+`N`     | `Q[7]`
+`B/ULT` | `not CO`
+`V`     | `(Q[7] xor X[7]) and (Q[7] xor Y[7])`
+`ULE`   | `B/ULT or Z/EQ`
+`SLT`   | `N xor V`
+`SLE`   | `SLT or Z/EQ`
 
 where:
 
